@@ -36,7 +36,7 @@ jobs:
           platforms: linux/amd64
           build-args: |
             NEXT_PUBLIC_BASE_PATH=${{ github.event.inputs.base_path }}
-          tags: langfuse/langfuse:${{ github.event.inputs.image_tag }}
+          tags: zhiyi-langfuse-web:${{ github.event.inputs.image_tag }}
           outputs: type=docker,dest=/tmp/langfuse.tar
 
       - name: Upload image tar as artifact
