@@ -1,0 +1,47 @@
+name: Build Docker Image (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: "Branch / tag / commit to build from"
+        required: true
+        default: production
+      base_path:
+        description: "NEXT_PUBLIC_BASE_PATH value (e.g. /langfuse)"
+        required: true
+        default: /langfuse
+      image_tag:
+        description: "Docker image tag"
+        required: true
+        default: latest
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone langfuse
+        run: |
+          git clone --depth 1 --branch ${{ github.event.inputs.git_ref }} \
+            https://github.com/langfuse/langfuse.git langfuse
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image and export to tar
+        uses: docker/build-push-action@v6
+        with:
+          context: langfuse
+          file: langfuse/web/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_BASE_PATH=${{ github.event.inputs.base_path }}
+          tags: langfuse/langfuse:${{ github.event.inputs.image_tag }}
+          outputs: type=docker,dest=/tmp/langfuse.tar
+
+      - name: Upload image tar as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: langfuse-image-${{ github.event.inputs.image_tag }}
+          path: /tmp/langfuse.tar
+          retention-days: 3
